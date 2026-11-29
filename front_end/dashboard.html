@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - FileHub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="dashboard.html" class="logo">File<span>Hub</span></a>
+      <nav class="nav-links">
+        <a id="adminLink" href="admin.html" hidden>Admin</a>
+        <button id="logoutBtn" type="button" class="btn btn-outline btn-small">Log out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <h1 class="page-title">Welcome, <span id="username">friend</span></h1>
+    <p class="page-subtitle">Here is a quick look at your space.</p>
+
+    <section class="stats-grid">
+      <div class="card stat-card">
+        <div id="statTotal" class="stat-value">0</div>
+        <div class="stat-label">Total files</div>
+      </div>
+      <div class="card stat-card">
+        <div id="statImages" class="stat-value">0</div>
+        <div class="stat-label">Images</div>
+      </div>
+      <div class="card stat-card">
+        <div id="statVideos" class="stat-value">0</div>
+        <div class="stat-label">Videos</div>
+      </div>
+      <div class="card stat-card">
+        <div id="statPdfs" class="stat-value">0</div>
+        <div class="stat-label">PDF documents</div>
+      </div>
+      <div class="card stat-card">
+        <div id="statStorage" class="stat-value">0 B</div>
+        <div class="stat-label">Storage used</div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <h2 class="panel-title">Upload files</h2>
+      <div id="uploadMessage" class="message"></div>
+
+      <form id="uploadForm">
+        <div class="upload-row">
+          <input type="file" id="fileInput" name="files" multiple
+                 accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.pdf">
+          <button type="submit" id="uploadBtn" class="btn btn-primary">Upload</button>
+        </div>
+        <progress id="uploadProgress" value="0" max="100" hidden></progress>
+      </form>
+
+      <p class="limits-note">You can keep up to 3 images, 1 video and 2 PDF documents.</p>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <h2 class="panel-title">Your files</h2>
+        <div class="filters">
+          <button type="button" class="btn btn-outline btn-small filter-btn active" data-category="">All</button>
+          <button type="button" class="btn btn-outline btn-small filter-btn" data-category="image">Images</button>
+          <button type="button" class="btn btn-outline btn-small filter-btn" data-category="video">Videos</button>
+          <button type="button" class="btn btn-outline btn-small filter-btn" data-category="pdf">PDFs</button>
+        </div>
+      </div>
+
+      <div id="fileMessage" class="message"></div>
+      <div id="fileList" class="file-grid"></div>
+      <p id="emptyText" class="empty-text" hidden>You have not uploaded any files yet.</p>
+    </section>
+  </main>
+
+  <!-- Share dialog -->
+  <dialog id="shareDialog">
+    <div class="dialog-header">
+      <h2 id="shareTitle">Share file</h2>
+      <button type="button" id="closeShare" class="btn btn-outline btn-small">Close</button>
+    </div>
+
+    <form id="shareForm">
+      <div class="field">
+        <label for="shareAccess">Who can open the link?</label>
+        <select id="shareAccess">
+          <option value="public">Anyone with the link</option>
+          <option value="private">Only me (private)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="sharePassword">Password (optional)</label>
+        <input type="password" id="sharePassword" minlength="4" maxlength="72" autocomplete="new-password">
+        <span class="hint">Leave this empty if you do not need a password.</span>
+      </div>
+
+      <div class="field">
+        <label for="shareExpiry">Expires on (optional)</label>
+        <input type="datetime-local" id="shareExpiry">
+      </div>
+
+      <div id="shareMessage" class="message"></div>
+      <button type="submit" class="btn btn-primary">Create share link</button>
+    </form>
+
+    <div id="newLinkBox" hidden>
+      <h3 class="panel-title spaced">Your new link</h3>
+      <div class="link-box">
+        <input type="text" id="newLink" readonly>
+        <button type="button" id="copyLinkBtn" class="btn btn-primary btn-small">Copy</button>
+      </div>
+    </div>
+
+    <h3 class="panel-title spaced">Existing links</h3>
+    <ul id="shareList" class="share-list"></ul>
+    <p id="noShares" class="empty-text" hidden>No links have been created yet.</p>
+  </dialog>
+
+  <!-- Templates: JavaScript copies these to build the file cards and link rows -->
+  <template id="fileCardTemplate">
+    <article class="card file-card">
+      <div class="file-preview"></div>
+      <div class="file-info">
+        <p class="file-name"></p>
+        <p class="file-meta"></p>
+        <span class="badge"></span>
+      </div>
+      <div class="file-actions">
+        <button type="button" class="btn btn-outline btn-small download-btn">Download</button>
+        <button type="button" class="btn btn-outline btn-small share-btn">Share</button>
+        <button type="button" class="btn btn-danger btn-small delete-btn">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="shareRowTemplate">
+    <li class="share-row">
+      <div class="share-row-text">
+        <span class="share-status"></span>
+        <span class="share-info"></span>
+      </div>
+      <div>
+        <button type="button" class="btn btn-outline btn-small copy-share-btn">Copy link</button>
+        <button type="button" class="btn btn-danger btn-small revoke-btn">Revoke</button>
+      </div>
+    </li>
+  </template>
+
+  <script src="js/api.js"></script>
+  <script src="js/files.js"></script>
+  <script src="js/shares.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

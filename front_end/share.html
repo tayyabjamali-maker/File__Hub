@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shared file - FileHub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-page">
+    <div class="card form-card share-card">
+      <a href="index.html" class="logo">File<span>Hub</span></a>
+      <p class="share-icon spaced">&#128196;</p>
+      <h1 id="shareHeading">Opening your shared file...</h1>
+
+      <div id="message" class="message"></div>
+
+      <form id="passwordForm" hidden>
+        <p class="subtitle">This file is protected. Please enter the password to continue.</p>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Unlock</button>
+      </form>
+
+      <div id="fileInfo" hidden>
+        <p id="fileName" class="file-name"></p>
+        <p id="fileMeta" class="share-details"></p>
+        <button type="button" id="downloadBtn" class="btn btn-primary">Download</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/public-share.js"></script>
+</body>
+</html>

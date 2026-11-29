@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in - FileHub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-page">
+    <div class="card form-card">
+      <a href="index.html" class="logo">File<span>Hub</span></a>
+      <h1 class="spaced">Welcome back</h1>
+      <p class="subtitle">Log in to reach your files.</p>
+
+      <div id="message" class="message"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="identifier">Email or username</label>
+          <input type="text" id="identifier" name="identifier" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary">Log in</button>
+      </form>
+
+      <p class="form-footer">New to FileHub? <a href="register.html">Create an account</a></p>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
