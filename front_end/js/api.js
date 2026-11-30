@@ -1,11 +1,13 @@
-// The API runs on port 5000. We use the same host name as this page, so the
-// refresh cookie works (localhost with localhost, or 127.0.0.1 with 127.0.0.1).
-const API_BASE = 'http://' + window.location.hostname + ':5000/api';
+const API_BASE =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://' + window.location.hostname + ':5000/api'
+    : 'https://snapdeploy.app';
 
 // The access token is kept only in memory. After a page reload we get a new one
 // by using the refresh cookie.
 let accessToken = null;
 let refreshPromise = null;
+
 
 // ---------- Small helpers ----------
 
