@@ -163,3 +163,7 @@ function setupLogout() {
     button.addEventListener('click', logout);
   }
 }
+
+
+// Wake up backend automatically when website opens
+fetch(`${API_BASE}/health`).catch(() => {});
