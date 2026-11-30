@@ -1,7 +1,7 @@
 const API_BASE =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://' + window.location.hostname + ':5000/api'
-    : 'https://file-hub-6e6e4.containers.snapdeploy.app';
+    : 'https://file-hub-6e6e4.containers.snapdeploy.app/api';
 
 // The access token is kept only in memory. After a page reload we get a new one
 // by using the refresh cookie.
