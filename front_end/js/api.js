@@ -165,5 +165,6 @@ function setupLogout() {
 }
 
 
-// Wake up backend automatically when website opens
-fetch(`${API_BASE}/health`).catch(() => {});
+// Wake up backend automatically when website opens (bypasses CORS during cold start)
+fetch(`${API_BASE}/health`, { mode: 'no-cors' }).catch(() => {});
+
