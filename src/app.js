@@ -13,6 +13,8 @@ const fileRoutes = require('./routes/file.routes');
 const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
+app.set('trust proxy', 1);
+
 
 // Security headers
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
