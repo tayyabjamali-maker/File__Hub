@@ -164,18 +164,12 @@ function setupLogout() {
   }
 }
 
-
-// Wake up backend automatically when website opens (bypasses CORS during cold start)
-fetch(`${API_BASE}/health`, { mode: 'no-cors' }).catch(() => {});
-
 // =========================================================
-// AUTO WAKE-UP & RETRY ENGINE FOR SLEEPING SERVER
+// FINAL AUTO WAKE-UP (IFRAME + FETCH) & RETRY ENGINE
 // =========================================================
 (function initAutoWakeUp() {
-  // Only run on live website (not localhost)
   if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
 
-  // 1. Create a small floating status banner
   const banner = document.createElement('div');
   banner.id = 'server-wake-banner';
   banner.style.cssText = `
@@ -185,32 +179,55 @@ fetch(`${API_BASE}/health`, { mode: 'no-cors' }).catch(() => {});
     box-shadow: 0 4px 12px rgba(0,0,0,0.25); display: none;
     border-left: 4px solid #f59e0b;
   `;
-  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(banner));
+
+  function showBanner(text, color = '#f59e0b') {
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', () => showBanner(text, color), { once: true });
+      return;
+    }
+    if (!document.getElementById('server-wake-banner')) {
+      document.body.appendChild(banner);
+    }
+    banner.style.borderLeftColor = color;
+    banner.textContent = text;
+    banner.style.display = 'block';
+  }
+
+  // Hidden iframe forces SnapDeploy to wake up just like opening the URL in a browser tab
+  function triggerIframeWake() {
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', triggerIframeWake, { once: true });
+      return;
+    }
+    if (document.getElementById('wake-iframe')) return;
+    const iframe = document.createElement('iframe');
+    iframe.id = 'wake-iframe';
+    iframe.src = `${API_BASE}/health`;
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+  }
 
   let isServerAwake = false;
 
-  // 2. Ping /api/health every 4 seconds until server wakes up
   async function wakeUpServer() {
+    triggerIframeWake();
     let attempts = 0;
-    while (!isServerAwake && attempts < 20) {
+    while (!isServerAwake && attempts < 25) {
       attempts++;
       try {
         const res = await fetch(`${API_BASE}/health`, { method: 'GET' });
         if (res.ok) {
           isServerAwake = true;
-          banner.style.borderLeftColor = '#10b981';
-          banner.textContent = 'Server is ready! ✅';
+          showBanner('Server is ready! ✅', '#10b981');
           setTimeout(() => { banner.style.display = 'none'; }, 2500);
           return;
         }
       } catch (e) {
-        // Trigger SnapDeploy container wake-up
-        fetch(`${API_BASE}/health`, { mode: 'no-cors' }).catch(() => {});
+        // Keep waiting while iframe wakes up the container
       }
 
       if (!isServerAwake) {
-        banner.style.display = 'block';
-        banner.textContent = `Waking up server... please wait (${attempts * 4}s) ⏳`;
+        showBanner(`Waking up server... please wait (${attempts * 4}s) ⏳`, '#f59e0b');
         await new Promise((r) => setTimeout(r, 4000));
       }
     }
@@ -218,26 +235,26 @@ fetch(`${API_BASE}/health`, { mode: 'no-cors' }).catch(() => {});
 
   wakeUpServer();
 
-  // 3. Auto-retry any failed API request (Login/Register/Upload) while server is waking up
+  // Fixed args[0] check so Login/Register automatically retries until server is ready
   const originalFetch = window.fetch;
   window.fetch = async function (...args) {
-    const url = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
+    const req = args[0];
+    const url = typeof req === 'string' ? req : (req && req.url) ? req.url : '';
+
     if (!url.startsWith(API_BASE) || url.endsWith('/health')) {
       return originalFetch.apply(this, args);
     }
 
-    for (let retry = 0; retry < 12; retry++) {
+    for (let retry = 0; retry < 18; retry++) {
       try {
         const response = await originalFetch.apply(this, args);
         isServerAwake = true;
         return response;
       } catch (err) {
-        banner.style.display = 'block';
-        banner.textContent = 'Server is starting up, retrying automatically... ⏳';
-        await new Promise((r) => setTimeout(r, 5000));
+        showBanner('Server is waking up, retrying automatically... ⏳', '#f59e0b');
+        await new Promise((r) => setTimeout(r, 4000));
       }
     }
     return originalFetch.apply(this, args);
   };
 })();
-
